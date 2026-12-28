@@ -4,8 +4,6 @@ import 'dart:io';
 
 import 'package:flutterflow_ai/flutterflow_ai.dart';
 
-import '../lib/flutterflow_project/pages/dashboard.dart' show dashboardHandle;
-
 Future<void> main(List<String> args) async {
   if (Platform.environment['_FF_AI_DSL_LAUNCHER'] != '1') {
     stdout.writeln(
@@ -146,41 +144,22 @@ String _customCodeAfterHeader(String path) {
 }
 
 void buildStarterEditFlow(App app) {
-  // Last Week's Energy header Row lays out an unconstrained title Column
-  // plus a Trending chip. Ellipsis cannot activate without a max width, so
-  // the row still overflows ~0.9px. Wrap the title Column in Flexible.
-  app.editPage(dashboardHandle, (page) {
-    page.ensureReplaced(
-      page.findByKey('Column_pb8b5hl6'),
-      Flexible(
-        Column(
-          key: 'Column_pb8b5hl6',
-          name: 'EnergyTitleColumn',
-          crossAxis: CrossAxis.start,
-          spacing: 4,
-          children: [
-            Text(
-              'Last Week\'s Energy',
-              key: 'Text_vhjh2gfu',
-              style: Styles.titleMedium,
-              color: Colors.primaryText,
-              overflow: TextOverflow.ellipsis,
-              maxLines: 1,
-              lineHeight: 1.4,
-            ),
-            Text(
-              'Based on your chat patterns',
-              key: 'Text_hhdjlrj0',
-              style: Styles.bodySmall,
-              color: Colors.secondaryText,
-              overflow: TextOverflow.ellipsis,
-              maxLines: 1,
-              lineHeight: 1.4,
-            ),
-          ],
-        ),
-        name: 'EnergyTitleFlex',
-      ),
-    );
-  });
+  app.customAction(
+    'callAdRewardAction',
+    returns: json,
+    description:
+        'Calls rewardAdWatch after a successful AdMob view. Every 3 ads today add 1 coin.',
+    code: _customCodeAfterHeader(
+      'lib/custom_code/actions/call_ad_reward_action.dart',
+    ),
+  );
+  app.customAction(
+    'showCoinsRewardedAd',
+    returns: bool_,
+    description:
+        'Shows the CoinsAd rewarded interstitial. True only after the user earns the reward.',
+    code: _customCodeAfterHeader(
+      'lib/custom_code/actions/show_coins_rewarded_ad.dart',
+    ),
+  );
 }

@@ -60,6 +60,10 @@ export '/custom_code/actions/cancel_all_chat_streams.dart'
     show cancelAllChatStreams;
 export '/custom_code/actions/call_extend_chat_action.dart'
     show callExtendChatAction;
+export '/custom_code/actions/call_ad_reward_action.dart'
+    show callAdRewardAction;
+export '/custom_code/actions/show_coins_rewarded_ad.dart'
+    show showCoinsRewardedAd;
 export '/custom_code/actions/call_reveal_action.dart' show callRevealAction;
 export '/custom_code/actions/fetch_revealed_profile.dart'
     show fetchRevealedProfile;
