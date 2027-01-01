@@ -40,19 +40,24 @@ class SmartImage extends StatefulWidget {
 }
 
 class SmartImageState extends State<SmartImage> {
+  Widget _placeholder(BuildContext context) {
+    return ColoredBox(
+      color: FlutterFlowTheme.of(context).alternate,
+      child: Icon(
+        Icons.person,
+        color: FlutterFlowTheme.of(context).secondaryText,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     // 1. Extract paths from the Struct
     final String? localPath = widget.filePath?.localPath;
-    String? networkUrl = widget.filePath?.gcsUrl;
+    final String? networkUrl = widget.filePath?.gcsUrl;
 
-    // 2. Decide which source to use
-    // We use networkUrl on Web, or if localPath is missing/doesn't exist
-    // // 2. HARDCODE FOR WEB TESTING
-    if (kIsWeb) {
-      // This uses a reliable placeholder that usually has CORS enabled
-      networkUrl = "https://picsum.photos/200/300";
-    }
+    // 2. Decide which source to use.
+    // Use the network URL on web, or when the local file is missing.
     bool useNetwork = kIsWeb || localPath == null || localPath.isEmpty;
 
     // Check if file actually exists on mobile disk
@@ -68,20 +73,14 @@ class SmartImageState extends State<SmartImage> {
     Widget imageWidget;
 
     if (finalPath.isEmpty) {
-      imageWidget = Container(
-        width: widget.width,
-        height: widget.height,
-        color: Colors.grey[300],
-        child: const Icon(Icons.image_not_supported),
-      );
+      imageWidget = _placeholder(context);
     } else if (useNetwork) {
       imageWidget = Image.network(
         finalPath,
         width: widget.width,
         height: widget.height,
         fit: BoxFit.cover,
-        errorBuilder: (context, error, stackTrace) =>
-            const Icon(Icons.broken_image),
+        errorBuilder: (context, error, stackTrace) => _placeholder(context),
       );
     } else {
       imageWidget = Image.file(
@@ -89,8 +88,7 @@ class SmartImageState extends State<SmartImage> {
         width: widget.width,
         height: widget.height,
         fit: BoxFit.cover,
-        errorBuilder: (context, error, stackTrace) =>
-            const Icon(Icons.folder_off),
+        errorBuilder: (context, error, stackTrace) => _placeholder(context),
       );
     }
 
